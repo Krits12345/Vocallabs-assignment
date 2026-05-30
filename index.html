@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vocallabs.ai — Product Teardown</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink2: #444;
+    --ink3: #888;
+    --line: #e4e4e0;
+    --surface: #f9f9f7;
+    --surface2: #f2f2ee;
+    --accent: #1a1a1a;
+    --green: #2d6a4f;
+    --green-bg: #edf5f0;
+    --red: #9b2226;
+    --red-bg: #fdf0f0;
+    --amber: #7d4e00;
+    --amber-bg: #fef6e4;
+    --blue: #1d4e89;
+    --blue-bg: #eef3fb;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #fff;
+    color: var(--ink);
+    font-family: 'Geist', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 64px 0 40px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .header-kicker {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(38px, 6vw, 64px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--ink2);
+  }
+
+  .header p {
+    font-size: 16px;
+    color: var(--ink2);
+    max-width: 540px;
+    line-height: 1.65;
+    margin-bottom: 28px;
+  }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    font-size: 12.5px;
+    color: var(--ink3);
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+
+  .meta-strip span {
+    padding-right: 20px;
+    margin-right: 20px;
+    border-right: 1px solid var(--line);
+  }
+
+  .meta-strip span:last-child { border-right: none; }
+
+  /* CONTEXT GRID */
+  .context-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 1px solid var(--line);
+    margin: 40px 0 56px;
+  }
+
+  @media (max-width: 640px) {
+    .context-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .ctx-cell {
+    padding: 16px 18px;
+    border-right: 1px solid var(--line);
+  }
+
+  .ctx-cell:last-child { border-right: none; }
+
+  .ctx-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 4px;
+  }
+
+  .ctx-val {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 64px;
+    scroll-margin-top: 24px;
+  }
+
+  .section-kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-num {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-label {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink3);
+  }
+
+  .section-tag {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--ink3);
+    border: 1px solid var(--line);
+    padding: 2px 10px;
+    border-radius: 20px;
+  }
+
+  .section h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(22px, 3.5vw, 30px);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+
+  .section h2 em {
+    font-style: italic;
+  }
+
+  /* THREE COLUMNS */
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 620px) {
+    .three-col { grid-template-columns: 1fr; }
+  }
+
+  .col {
+    padding: 22px 22px 26px;
+    border-right: 1px solid var(--line);
+  }
+
+  .col:last-child { border-right: none; }
+
+  .col-label {
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-blue { background: var(--blue); }
+  .dot-red { background: var(--red); }
+  .dot-green { background: var(--green); }
+
+  .col p {
+    font-size: 14px;
+    line-height: 1.72;
+    color: var(--ink2);
+  }
+
+  .col.ship-col { background: var(--surface); }
+  .col.ship-col p { color: var(--ink); }
+
+  .col.ship-col .col-label { color: var(--green); }
+  .col.ship-col .dot { background: var(--green); }
+
+  /* ASIDE / INSIGHT BOX */
+  .insight {
+    border-left: 2px solid var(--ink);
+    padding: 16px 20px;
+    background: var(--surface);
+    margin-top: 0;
+    font-size: 13.5px;
+    color: var(--ink2);
+    line-height: 1.7;
+  }
+
+  .insight .insight-label {
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 8px;
+  }
+
+  /* DIVIDER */
+  hr {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 40px 0;
+  }
+
+  /* COMPETITOR TABLE */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 28px;
+  }
+
+  .comp-table th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    font-weight: 400;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--ink);
+    background: transparent;
+  }
+
+  .comp-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--ink2);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .comp-table tr:last-child td { border-bottom: none; }
+
+  .comp-table td:first-child {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-weight: 400;
+  }
+
+  .tag-gap { background: var(--red-bg); color: var(--red); }
+  .tag-ok { background: var(--green-bg); color: var(--green); }
+  .tag-neutral { background: var(--surface2); color: var(--ink3); }
+  .tag-opp { background: var(--amber-bg); color: var(--amber); }
+
+  /* SECOND FEEDBACK CARD in same section */
+  .feedback-block {
+    margin-top: 48px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* PRIORITY */
+  .priority-list {
+    margin-top: 8px;
+  }
+
+  .p-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .p-row:last-child { border-bottom: none; }
+
+  .p-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1;
+    padding-top: 2px;
+    min-width: 28px;
+  }
+
+  .p-num.faded { opacity: 0.25; }
+
+  .p-body {
+    flex: 1;
+  }
+
+  .p-body strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .p-body p {
+    font-size: 13.5px;
+    color: var(--ink2);
+    line-height: 1.65;
+  }
+
+  .p-effort {
+    font-size: 11.5px;
+    color: var(--ink3);
+    white-space: nowrap;
+    padding-top: 4px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 3px 11px;
+    align-self: flex-start;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  /* COLLAB ITEMS */
+  .collab-list { margin-top: 24px; }
+
+  .collab-item {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: flex-start;
+  }
+
+  .collab-item:last-child { border-bottom: none; }
+
+  .collab-company {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    min-width: 130px;
+    padding-top: 2px;
+  }
+
+  .collab-desc {
+    font-size: 13.5px;
+    color: var(--ink2);
+    line-height: 1.65;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1.5px solid var(--ink);
+    padding: 28px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  footer .foot-left {
+    font-size: 13px;
+    color: var(--ink3);
+  }
+
+  footer .foot-right {
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  /* SECTION SEPARATOR */
+  .section-sep {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-sep::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* PRINT SAFETY */
+  @media print {
+    body { max-width: 100%; padding: 0 24px; }
+    .three-col { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-kicker">Product Intern Assignment · Vocallabs.ai · May 2026</div>
+  <h1>A product teardown<br/>of <em>Vocallabs.ai</em></h1>
+  <p>Five specific observations from using the product, the website, and the app — along with what I'd fix and why. I chose Vocallabs over Subspace because I think voice AI is where the more interesting product problems live right now.</p>
+  <div class="meta-strip">
+    <span>Company: Vocallabs.ai</span>
+    <span>Explored: Website, Android app, GitHub, Docs</span>
+    <span>Framework: Porter's Five Forces · SWOT · 7Ps</span>
+    <span>Deadline: 31 May 2026</span>
+  </div>
+</div>
+
+<!-- CONTEXT STRIP -->
+<div class="context-grid">
+  <div class="ctx-cell">
+    <div class="ctx-label">Founded</div>
+    <div class="ctx-val">2024, Bengaluru</div>
+  </div>
+  <div class="ctx-cell">
+    <div class="ctx-label">Product</div>
+    <div class="ctx-val">AI Voice Agents</div>
+  </div>
+  <div class="ctx-cell">
+    <div class="ctx-label">App downloads</div>
+    <div class="ctx-val">100+ (Play Store)</div>
+  </div>
+  <div class="ctx-cell">
+    <div class="ctx-label">Parent entity</div>
+    <div class="ctx-val">Subspace Technologies</div>
+  </div>
+  <div class="ctx-cell">
+    <div class="ctx-label">Key moat claimed</div>
+    <div class="ctx-val">India-first, full-stack</div>
+  </div>
+</div>
+
+<!-- ── FEEDBACK 1: GTM ── -->
+<div class="section" id="f1">
+  <div class="section-sep">
+    <span class="section-kicker" style="display:flex;gap:10px;align-items:center">
+      <span class="section-num">01</span>
+      <span class="section-label">GTM &amp; ICPs</span>
+    </span>
+    <span class="section-tag">Porter's Five Forces — buyer power</span>
+  </div>
+
+  <h2>The website tries to sell to <em>every business</em>,<br/>which means it convinces none of them</h2>
+
+  <div class="three-col">
+    <div class="col">
+      <div class="col-label"><span class="dot dot-blue"></span>What I saw</div>
+      <p>The homepage headline is "Transform your business with intelligent AI voice agents." The Solutions nav drops down to a generic industry grid — retail, healthcare, finance — with no specifics about what the agent actually does for each. Every CTA leads to the same "Schedule Free Demo" form. The blog is 14 pages of SEO content ("What is an AI Voice Assistant?", "Best Replicant Alternatives") that doesn't build trust with the buyers Vocallabs needs to close.</p>
+    </div>
+    <div class="col">
+      <div class="col-label"><span class="dot dot-red"></span>Why it matters</div>
+      <p>A D2C founder trying to cut RTO rates and an NBFC ops lead managing collections are completely different buyers. Different jobs, different budgets, different risk tolerances. When you force both of them to self-identify in a generic list, you lose both. Bolna and Caller Digital have already invested in vertical landing pages (COD verification, recruitment screening). They win Google searches that Vocallabs can't, because Vocallabs competes on the generic term and loses.</p>
+    </div>
+    <div class="col ship-col">
+      <div class="col-label"><span class="dot dot-green"></span>What I'd ship</div>
+      <p>Three vertical landing pages — D2C/COD confirmation, real estate lead qualification, healthcare appointment reminders. Each one: one hero use case, a 90-second demo call recording (real audio, not a diagram), a specific ROI number, and one customer quote. Replace the homepage's generic CTA with a "What does your team do?" segmentation step that routes to the right page. This alone would give the sales funnel structure and help the team learn which ICP converts fastest.</p>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-label">SWOT note</div>
+    Vocallabs' real moat — India-first, founder conviction, full-stack ownership — is buried well below the fold. The homepage reads like a company trying to be Retell or Vapi (global, generic). But Vocallabs' best shot is to own a vertical that global players can't serve well. The site should reflect that.
+  </div>
+</div>
+
+<!-- ── FEEDBACK 2: COMPETITORS ── -->
+<div class="section" id="f2">
+  <div class="section-sep">
+    <span class="section-kicker" style="display:flex;gap:10px;align-items:center">
+      <span class="section-num">02</span>
+      <span class="section-label">Competitor Analysis</span>
+    </span>
+    <span class="section-tag">Porter's Five Forces — competitive rivalry</span>
+  </div>
+
+  <h2>Bolna left a compliance gap wide open.<br/><em>Vocallabs hasn't stepped into it yet.</em></h2>
+
+  <div class="three-col">
+    <div class="col">
+      <div class="col-label"><span class="dot dot-blue"></span>What I saw</div>
+      <p>Bolna (YC-backed, $6.3M from General Catalyst) explicitly says TRAI DLT and DPDP compliance is the developer's responsibility. Their docs state this clearly. Vocallabs' website and docs make no mention of TRAI DLT, DPDP consent, or RBI fair-collection rules — even though the blog page displays seven security certification badges. There's evidence of infrastructure investment, but it's completely invisible to the buyer.</p>
+    </div>
+    <div class="col">
+      <div class="col-label"><span class="dot dot-red"></span>Why it matters</div>
+      <p>The first question any BFSI, insurance, or healthcare buyer asks is "how do you handle TRAI DND?" If Vocallabs can't answer with a product-level response — not just a legal clause — they lose the deal to Caller Digital in that first meeting. Meanwhile, Bolna's developer community is writing their own compliance wrappers, creating lock-in that Vocallabs could have captured. Caller Digital built compliance as a default feature and turned it into a category-defining advantage.</p>
+    </div>
+    <div class="col ship-col">
+      <div class="col-label"><span class="dot dot-green"></span>What I'd ship</div>
+      <p>A dedicated "Compliance" page, linked from the main nav. Document what Vocallabs handles out of the box: TRAI DLT registration flow, DND scrubbing, DPDP consent capture, audit log format. If some of it isn't built yet, publish a short compliance roadmap with months instead of "coming soon." This turns a hidden capability into a visible one — and changes the competitive conversation from "Vocallabs vs Caller Digital" to "why would we pay more for Caller Digital when Vocallabs is already compliant?"</p>
+    </div>
+  </div>
+
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>Competitor</th>
+        <th>India language depth</th>
+        <th>TRAI / DPDP</th>
+        <th>Pricing</th>
+        <th>Vocallabs angle</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Bolna.ai</td>
+        <td>10+ langs, Sarvam-powered</td>
+        <td><span class="tag tag-gap">Developer's problem</span></td>
+        <td>~₹5.52/min</td>
+        <td><span class="tag tag-opp">Compliance as moat</span></td>
+      </tr>
+      <tr>
+        <td>Caller Digital</td>
+        <td>14 langs, telephony-trained</td>
+        <td><span class="tag tag-ok">Built-in</span></td>
+        <td>INR per outcome</td>
+        <td><span class="tag tag-gap">Closest threat — needs faster product iteration</span></td>
+      </tr>
+      <tr>
+        <td>Gnani.ai</td>
+        <td>12 langs + biometrics</td>
+        <td><span class="tag tag-ok">Enterprise-grade</span></td>
+        <td>Custom INR</td>
+        <td><span class="tag tag-neutral">Different segment — Tier-1 BFSI only</span></td>
+      </tr>
+      <tr>
+        <td>Ringg.ai</td>
+        <td>Hindi + regional focus</td>
+        <td><span class="tag tag-neutral">Partial</span></td>
+        <td>INR/min</td>
+        <td><span class="tag tag-opp">Win on multi-language breadth</span></td>
+      </tr>
+      <tr>
+        <td>Vapi / Retell</td>
+        <td>Weak India tuning</td>
+        <td><span class="tag tag-gap">None India-specific</span></td>
+        <td>USD/min</td>
+        <td><span class="tag tag-opp">Local pricing + accents advantage</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ── FEEDBACK 3: FEATURES ── -->
+<div class="section" id="f3">
+  <div class="section-sep">
+    <span class="section-kicker" style="display:flex;gap:10px;align-items:center">
+      <span class="section-num">03</span>
+      <span class="section-label">Features / Services</span>
+    </span>
+    <span class="section-tag">7Ps — Product</span>
+  </div>
+
+  <h2>Voice analytics is the most defensible thing<br/>Vocallabs has. It's treated like <em>a footnote.</em></h2>
+
+  <div class="three-col">
+    <div class="col">
+      <div class="col-label"><span class="dot dot-blue"></span>What I saw</div>
+      <p>An independent analysis of Vocallabs describes real-time sentiment monitoring, escalation flagging, missed sales opportunity detection, and a searchable call archive filterable by tone, topic, and emotion — well beyond transcription. On the website, this appears as one bullet: "Voice analytics: emotion, intent & tone beyond transcription." No dedicated section, no screenshot, no demo. It's also not in the app store description or the GitHub readme.</p>
+    </div>
+    <div class="col">
+      <div class="col-label"><span class="dot dot-red"></span>Why it matters</div>
+      <p>Conversation intelligence is a separate, high-value product category. Gong and Chorus charge ₹8–15L per year for it. CX teams and sales leaders have dedicated budget lines for it. Vocallabs appears to have it baked in, but because it's invisible, those buyers have no idea Vocallabs can serve them. This is both a revenue leak (upsell untapped) and a differentiation leak — the one capability no generic voice agent offers sits completely hidden.</p>
+    </div>
+    <div class="col ship-col">
+      <div class="col-label"><span class="dot dot-green"></span>What I'd ship</div>
+      <p>Give it a name — something like "VocalIQ" — and build one screenshot or demo clip: a 30-day sentiment trend, this week's top 3 escalation triggers, and a transcript with emotion tags. Put it in a dedicated section on the homepage with a simple framing: "Your calls are already a data flywheel. Now read them." This turns a feature into a second product story and makes Vocallabs the only India voice agent that competes with Gong on the analytics narrative.</p>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-label">Also worth flagging</div>
+    The GitHub org shows repos for VocalFlow (an open-source call flow builder), a Vocal SDK, an n8n community node, and a Chrome extension for tab recording. This is a meaningful developer surface — the n8n node alone reaches 40,000+ active workflows in India. It's listed in the footer under "Other Solutions" with no tutorial, no use case, no narrative. One good walkthrough post on the n8n community forum would drive more qualified developer signups than 14 pages of SEO content.
+  </div>
+</div>
+
+<!-- ── FEEDBACK 4: UX ── -->
+<div class="section" id="f4">
+  <div class="section-sep">
+    <span class="section-kicker" style="display:flex;gap:10px;align-items:center">
+      <span class="section-num">04</span>
+      <span class="section-label">UX</span>
+    </span>
+    <span class="section-tag">7Ps — Process · Physical Evidence</span>
+  </div>
+
+  <h2>Two UX problems that are both<br/><em>costing real conversions right now</em></h2>
+
+  <div class="three-col">
+    <div class="col">
+      <div class="col-label"><span class="dot dot-blue"></span>What I saw — App</div>
+      <p>The Android app (100+ downloads, last updated August 2025) has no Play Store screenshots. The description reads: "a next-generation communication app that combines the power of AI with human agents for seamless call experiences" — which tells a potential user almost nothing specific. The data safety section notes that data is not encrypted at rest. The most recent changelog entry is "Added Delete Account."</p>
+    </div>
+    <div class="col">
+      <div class="col-label"><span class="dot dot-red"></span>Why it matters — App</div>
+      <p>An enterprise buyer who downloads the app to evaluate the product before a demo hits a consumer-framed interface with no onboarding context. They leave before understanding what the product actually does. Missing Play Store screenshots alone can drop install conversion by 30–40% — it's documented by Google. And "data not encrypted at rest" is a show-stopper for any serious enterprise security review, full stop.</p>
+    </div>
+    <div class="col ship-col">
+      <div class="col-label"><span class="dot dot-green"></span>What I'd ship — App</div>
+      <p>This week: add 4–5 Play Store screenshots of the actual UI. Write a persona-specific description — "For ops teams deploying AI call agents: monitor live calls, review transcripts, trigger human handoffs." Medium-term: decide if this is a companion app for enterprise admins or a consumer product and commit to one. Address the encryption gap before any enterprise deal moves to security review.</p>
+    </div>
+  </div>
+
+  <div class="feedback-block">
+    <h2 style="font-size:22px; margin-bottom:20px">The "Get Started" button goes to<br/>a contact form. <em>Developers just close the tab.</em></h2>
+
+    <div class="three-col">
+      <div class="col">
+        <div class="col-label"><span class="dot dot-blue"></span>What I saw — Pricing</div>
+        <p>The footer links to a "Pricing Policy" page that redirects back to the homepage — it's broken. Every CTA, including "GET STARTED ⚡ 2 mins," routes to a contact form, not an actual signup. There is no free tier, no self-serve trial, and no visible pricing. The only way to try the product is to schedule a demo call.</p>
+      </div>
+      <div class="col">
+        <div class="col-label"><span class="dot dot-red"></span>Why it matters — Pricing</div>
+        <p>The India developer community — exactly the segment Bolna has captured — expects to sign up, get an API key, and make a test call in under 10 minutes. Forcing a demo call before any hands-on access means Vocallabs loses every developer who finds the product via GitHub or an n8n forum post. The broken Pricing Policy link also just erodes trust: it reads as a product that doesn't QA its own web properties.</p>
+      </div>
+      <div class="col ship-col">
+        <div class="col-label"><span class="dot dot-green"></span>What I'd ship — Pricing</div>
+        <p>A Starter tier: free up to 50 calls/month, no credit card needed, full API access. Publish transparent pricing above that (even a simple "₹X per minute, talk to us above 10,000 calls/month" is better than nothing). Fix the broken Pricing Policy page. This alone feeds the data flywheel Vocallabs claims is a moat: more developer users → more conversations → better conversation intelligence.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FEEDBACK 5: COLLABORATIONS ── -->
+<div class="section" id="f5">
+  <div class="section-sep">
+    <span class="section-kicker" style="display:flex;gap:10px;align-items:center">
+      <span class="section-num">05</span>
+      <span class="section-label">Potential Collaborations</span>
+    </span>
+    <span class="section-tag">7Ps — Place · Promotion</span>
+  </div>
+
+  <h2>Subspace's ₹36.5 Cr ARR merchant base is<br/><em>sitting right there as a distribution channel</em></h2>
+
+  <div class="three-col">
+    <div class="col">
+      <div class="col-label"><span class="dot dot-blue"></span>What I saw</div>
+      <p>Vocallabs and Subspace share the same developer entity — Subspace Technologies Private Limited, Bengaluru. On the Play Store, the Vocallabs app appears under "More by Joey Dash" alongside the Subspace app. But the two products have no cross-promotional surface anywhere: no Vocallabs mention on Subspace's site, no Subspace case study on Vocallabs', no bundled product, no integration.</p>
+    </div>
+    <div class="col">
+      <div class="col-label"><span class="dot dot-red"></span>Why it matters</div>
+      <p>Subspace's merchant base — businesses managing subscriptions, group payments, and recurring digital services — are exactly the customers who need automated renewal reminder calls, payment failure outreach, and subscription churn prevention via voice. This is a warm, captive distribution channel being left completely unused while Vocallabs runs generic SEO content. Integration cost would be near-zero given shared infrastructure.</p>
+    </div>
+    <div class="col ship-col">
+      <div class="col-label"><span class="dot dot-green"></span>What I'd ship</div>
+      <p>A "Subspace × Vocallabs" bundle: Subspace merchants get a pre-built Vocallabs agent for subscription renewal reminders and payment recovery calls, activated in 2 clicks from the Subspace dashboard. Price it as an add-on at ₹99–₹299/month for Subspace Business accounts. This creates a distribution wedge Bolna can't replicate, generates Vocallabs' first public case study, and feeds the data flywheel with real Indian payment conversation data.</p>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-label">Three more worth exploring</div>
+  </div>
+
+  <div class="collab-list">
+    <div class="collab-item">
+      <div class="collab-company">Sarvam.ai</div>
+      <div class="collab-desc">Bolna already uses Sarvam under the hood and markets it prominently. Vocallabs should either formalise a similar partnership or publicly name an equivalent (Dhruva, AI4Bharat) to credibly back up the "India-first language tuning" claim. Right now it's an assertion, not a verifiable one.</div>
+    </div>
+    <div class="collab-item">
+      <div class="collab-company">n8n.io</div>
+      <div class="collab-desc">Vocallabs already shipped an n8n community node — the integration exists. The next step is a featured listing on n8n's marketplace and one good use-case tutorial targeting Indian ops teams. This is a $0 distribution channel with a highly relevant audience of 40,000+ active automation builders in India.</div>
+    </div>
+    <div class="collab-item">
+      <div class="collab-company">Shiprocket / Delhivery</div>
+      <div class="collab-desc">COD confirmation is the single highest-volume use case for Indian logistics. A deep integration with a logistics aggregator — where Vocallabs handles all COD confirmation calls as a default feature of the logistics dashboard — would generate consistent volume, real conversation data, and brand association inside the supply chain that compounds over time.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PRIORITY ── -->
+<div class="section" id="priority">
+  <div class="section-sep">
+    <span class="section-kicker" style="display:flex;gap:10px;align-items:center">
+      <span class="section-num">↓</span>
+      <span class="section-label">If I were joining Day 1 — priority order</span>
+    </span>
+  </div>
+
+  <p style="color: var(--ink2); font-size:14px; margin-bottom:24px; max-width:560px;">Ranked by impact on the core constraint — distribution and developer trust — not just ease of execution.</p>
+
+  <div class="priority-list">
+    <div class="p-row">
+      <div class="p-num">1</div>
+      <div class="p-body">
+        <strong>Fix the self-serve / pricing wall (Feedback 4)</strong>
+        <p>Every developer who lands from GitHub or an n8n forum post leaves without trying the product. This is a top-of-funnel leak that makes every other investment less effective. A free tier plus visible pricing is the cheapest, highest-leverage thing on this list.</p>
+      </div>
+      <div class="p-effort">~1 week</div>
+    </div>
+    <div class="p-row">
+      <div class="p-num">2</div>
+      <div class="p-body">
+        <strong>Vertical landing pages for 3 ICPs (Feedback 1)</strong>
+        <p>Turns the homepage into a conversion machine and forces internal clarity on which customer the team is actually building for. D2C/COD, real estate, and healthcare are three distinct budget holders and three separate Google search terms.</p>
+      </div>
+      <div class="p-effort">~2 weeks</div>
+    </div>
+    <div class="p-row">
+      <div class="p-num faded">3</div>
+      <div class="p-body">
+        <strong>Surface the compliance story publicly (Feedback 2)</strong>
+        <p>The security badges already suggest the infrastructure exists. Documenting it turns a hidden capability into the best possible answer to Bolna's most visible weakness. If the capability isn't fully built, a public roadmap with dates still moves the needle.</p>
+      </div>
+      <div class="p-effort">~3 weeks</div>
+    </div>
+    <div class="p-row">
+      <div class="p-num faded">4</div>
+      <div class="p-body">
+        <strong>Subspace × Vocallabs bundle (Feedback 5)</strong>
+        <p>Near-zero integration cost. Generates the first public case study. Feeds the data flywheel. Only sits at #4 because the product needs to be accessible (self-serve) before a channel partnership makes sense to activate.</p>
+      </div>
+      <div class="p-effort">~5 weeks</div>
+    </div>
+    <div class="p-row">
+      <div class="p-num faded">5</div>
+      <div class="p-body">
+        <strong>Name and surface the analytics module (Feedback 3)</strong>
+        <p>This is the medium-term revenue moat and the one product story no competitor can match. But it needs the distribution foundation above it to get in front of the right buyers first.</p>
+      </div>
+      <div class="p-effort">~6 weeks</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-left">Vocallabs.ai Product Teardown · May 2026</div>
+  <div class="foot-right">Kriti</div>
+</footer>
+
+</body>
+</html>
